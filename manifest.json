@@ -1,0 +1,19 @@
+{
+  "name": "輕鬆數獨 - 大字護眼邏輯慢活",
+  "short_name": "輕鬆數獨",
+  "description": "從 4×4 到 9×9 的溫潤書齋紙張風數獨遊戲，支援白話推理提示、筆記模式、全螢幕與語音朗讀。",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#F6F3EC",
+  "theme_color": "#234463",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="輕鬆數獨" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#234463" />
+  <title>輕鬆數獨｜大字護眼・邏輯慢活</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-text-size="normal">
+  <div class="paper-wash" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 頂部工具列 -->
+    <header class="top-bar" role="banner">
+      <div class="top-bar__left">
+        <a
+          id="btn-hub"
+          href="../"
+          class="ctrl-btn ctrl-btn--hub"
+          aria-label="回到好時光遊戲盒"
+          onclick="(function(a,e){if(location.protocol==='file:'||decodeURIComponent(location.pathname).indexOf('/輕鬆數獨/')!==-1){e.preventDefault();location.href='../首頁-好時光遊戲盒/index.html';}else if(window.navigator.standalone){e.preventDefault();location.href=a.href;}})(this,event)"
+        >
+          <span class="ctrl-btn__icon" aria-hidden="true">🏠</span>
+          <span class="ctrl-btn__text">好時光遊戲盒</span>
+        </a>
+
+        <button id="btn-back-menu" class="ctrl-btn ctrl-btn--back hidden" type="button" aria-label="回遊戲主選單">
+          <span class="ctrl-btn__icon" aria-hidden="true">←</span>
+          <span class="ctrl-btn__text">回遊戲主選單</span>
+        </button>
+
+        <div id="top-game-status" class="top-game-status hidden" aria-live="polite">
+          <span id="badge-mode" class="status-pill status-pill--mode">4×4 入門</span>
+          <span id="badge-timer" class="status-pill status-pill--timer" aria-label="已遊玩時間">00:00</span>
+        </div>
+      </div>
+
+      <div class="top-bar__right" role="toolbar" aria-label="畫面與聲音控制">
+        <button id="btn-text-size" class="ctrl-btn" type="button" aria-pressed="false">
+          <span class="ctrl-btn__icon" aria-hidden="true">字</span>
+          <span class="ctrl-btn__text" id="label-text-size">特大字</span>
+        </button>
+
+        <button id="btn-sound" class="ctrl-btn is-active" type="button" aria-pressed="true">
+          <span class="ctrl-btn__icon" id="icon-sound" aria-hidden="true">🔔</span>
+          <span class="ctrl-btn__text" id="label-sound">音效 開</span>
+        </button>
+
+        <button id="btn-voice" class="ctrl-btn" type="button" aria-pressed="false">
+          <span class="ctrl-btn__icon" id="icon-voice" aria-hidden="true">🔇</span>
+          <span class="ctrl-btn__text" id="label-voice">語音 關</span>
+        </button>
+
+        <button id="btn-fullscreen" class="ctrl-btn ctrl-btn--accent" type="button" aria-pressed="false">
+          <span class="ctrl-btn__icon" id="icon-fullscreen" aria-hidden="true">⛶</span>
+          <span class="ctrl-btn__text" id="label-fullscreen">全螢幕</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主舞台 -->
+    <main class="main-stage" role="main">
+      <!-- ==================== 畫面一：遊戲主選單 ==================== -->
+      <section id="screen-home" class="screen screen-home" aria-label="輕鬆數獨主選單">
+        <div class="home-grid">
+          <!-- 左側品牌與紀錄卡 -->
+          <div class="hero-card paper-card">
+            <div class="hero-card__top">
+              <div class="hero-emblem" aria-hidden="true">
+                <div class="emblem-grid">
+                  <span>4</span><span class="is-fill">9</span><span>2</span>
+                  <span class="is-fill">3</span><span class="is-gold">5</span><span>7</span>
+                  <span>8</span><span>1</span><span class="is-fill">6</span>
+                </div>
+              </div>
+              <div class="hero-copy">
+                <p class="hero-kicker">大字護眼・邏輯慢活</p>
+                <h1 class="hero-title">輕鬆數獨</h1>
+                <p class="hero-desc">沒有倒數壓力，從四宮格一路玩到經典九宮格，靜下心享受推理的樂趣。</p>
+              </div>
+            </div>
+
+            <div class="stats-strip" aria-live="polite">
+              <div class="stat-item">
+                <span class="stat-item__label">今日完成</span>
+                <strong id="stat-today" class="stat-item__val">0 局</strong>
+              </div>
+              <div class="stat-divider" aria-hidden="true"></div>
+              <div class="stat-item">
+                <span class="stat-item__label">累計過關</span>
+                <strong id="stat-total" class="stat-item__val">0 局</strong>
+              </div>
+              <div class="stat-divider" aria-hidden="true"></div>
+              <div class="stat-item">
+                <span class="stat-item__label">連續遊玩</span>
+                <strong id="stat-streak" class="stat-item__val">0 天</strong>
+              </div>
+            </div>
+
+            <!-- 續玩提示卡（有未完成進度時自動顯示） -->
+            <div id="resume-card" class="resume-card hidden">
+              <div class="resume-card__info">
+                <span class="resume-card__badge">上次未完成</span>
+                <p id="resume-card-desc" class="resume-card__desc">經典標準 9×9 · 已填 42%</p>
+              </div>
+              <button id="btn-resume-game" class="primary-btn primary-btn--gold" type="button">
+                繼續上次牌局 →
+              </button>
+            </div>
+
+            <div class="hero-actions">
+              <button id="btn-open-tutorial" class="secondary-btn" type="button">
+                <span aria-hidden="true">📖</span>
+                <span>1 分鐘看懂數獨規則</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側難度模式選擇 -->
+          <div class="modes-panel">
+            <div class="modes-header">
+              <h2 class="modes-title">選擇想挑戰的盤面</h2>
+              <span class="modes-note">每局皆為唯一解 · 不限時間</span>
+            </div>
+
+            <div class="mode-list">
+              <button class="mode-card" type="button" data-mode="beginner">
+                <div class="mode-card__icon mode-card__icon--4">4×4</div>
+                <div class="mode-card__body">
+                  <div class="mode-card__title-row">
+                    <span class="mode-card__name">新手入門</span>
+                    <span class="mode-card__tag">四宮格</span>
+                    <span class="mode-card__count" id="count-beginner">過關 0</span>
+                  </div>
+                  <p class="mode-card__desc">只需填入 1～4，字體超大、幾分鐘就能建立滿滿成就感。</p>
+                </div>
+                <span class="mode-card__arrow" aria-hidden="true">開始 ›</span>
+              </button>
+
+              <button class="mode-card" type="button" data-mode="easy">
+                <div class="mode-card__icon mode-card__icon--6">6×6</div>
+                <div class="mode-card__body">
+                  <div class="mode-card__title-row">
+                    <span class="mode-card__name">輕鬆進階</span>
+                    <span class="mode-card__tag">六宮格</span>
+                    <span class="mode-card__count" id="count-easy">過關 0</span>
+                  </div>
+                  <p class="mode-card__desc">填入 1～6，6 個宮格份量適中，最適合日常腦力熱身。</p>
+                </div>
+                <span class="mode-card__arrow" aria-hidden="true">開始 ›</span>
+              </button>
+
+              <button class="mode-card" type="button" data-mode="standard">
+                <div class="mode-card__icon mode-card__icon--9">9×9</div>
+                <div class="mode-card__body">
+                  <div class="mode-card__title-row">
+                    <span class="mode-card__name">經典標準</span>
+                    <span class="mode-card__tag">九宮格・輕鬆</span>
+                    <span class="mode-card__count" id="count-standard">過關 0</span>
+                  </div>
+                  <p class="mode-card__desc">正統九宮格數獨，提示數字充足，順著思路一步步解開。</p>
+                </div>
+                <span class="mode-card__arrow" aria-hidden="true">開始 ›</span>
+              </button>
+
+              <button class="mode-card" type="button" data-mode="challenge">
+                <div class="mode-card__icon mode-card__icon--9c">9×9</div>
+                <div class="mode-card__body">
+                  <div class="mode-card__title-row">
+                    <span class="mode-card__name">經典挑戰</span>
+                    <span class="mode-card__tag">九宮格・進階</span>
+                    <span class="mode-card__count" id="count-challenge">過關 0</span>
+                  </div>
+                  <p class="mode-card__desc">較少提示數字，搭配候選筆記仔細推敲，考驗專注與邏輯。</p>
+                </div>
+                <span class="mode-card__arrow" aria-hidden="true">開始 ›</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 畫面二：對局畫面 ==================== -->
+      <section id="screen-game" class="screen screen-game hidden" aria-label="數獨遊玩畫面">
+        <div class="game-layout">
+          <!-- 棋盤區 -->
+          <div class="board-column">
+            <div class="board-meta">
+              <div class="board-meta__left">
+                <span id="meta-progress" class="meta-chip">剩餘 0 格</span>
+                <span id="meta-mode-note" class="meta-chip meta-chip--note hidden">✏️ 筆記模式中</span>
+              </div>
+              <div class="board-meta__right">
+                <button id="btn-toggle-conflict" class="mini-pill is-on" type="button" aria-pressed="true" title="開關重複衝突提醒">
+                  衝突提醒 開
+                </button>
+                <button id="btn-toggle-timer" class="mini-pill is-on" type="button" aria-pressed="true" title="顯示或隱藏計時">
+                  計時 顯示
+                </button>
+                <button id="btn-in-game-rules" class="mini-pill" type="button" title="查看數獨規則">
+                  📖 規則
+                </button>
+              </div>
+            </div>
+
+            <div class="board-frame">
+              <div id="sudoku-board" class="sudoku-board" role="grid" aria-label="數獨棋盤"></div>
+            </div>
+          </div>
+
+          <!-- 控制與數字鍵盤區（手機位於下方拇指區、平板位於右側） -->
+          <div class="control-column">
+            <!-- 白話推理提示卡片 -->
+            <div id="hint-card" class="hint-card hidden" role="status" aria-live="polite">
+              <div class="hint-card__head">
+                <span id="hint-title" class="hint-card__title">💡 推理提示</span>
+                <div class="hint-card__mini-actions">
+                  <button id="btn-hint-speak" class="hint-mini-btn" type="button" aria-label="朗讀提示內容">🔊 朗讀</button>
+                  <button id="btn-hint-close" class="hint-mini-btn" type="button" aria-label="關閉提示">✕</button>
+                </div>
+              </div>
+              <p id="hint-reason" class="hint-card__text"></p>
+              <button id="btn-hint-apply" class="hint-apply-btn" type="button">幫我填入這個數字</button>
+            </div>
+
+            <!-- 輔助操作按鈕 -->
+            <div class="action-row" role="group" aria-label="編輯操作">
+              <button id="btn-undo" class="action-btn" type="button" disabled>
+                <span class="action-btn__icon" aria-hidden="true">↩</span>
+                <span class="action-btn__label">復原</span>
+              </button>
+
+              <button id="btn-erase" class="action-btn" type="button">
+                <span class="action-btn__icon" aria-hidden="true">⌫</span>
+                <span class="action-btn__label">清除</span>
+              </button>
+
+              <button id="btn-notes" class="action-btn" type="button" aria-pressed="false">
+                <span class="action-btn__icon" aria-hidden="true">✏️</span>
+                <span class="action-btn__label" id="label-notes">筆記 關</span>
+              </button>
+
+              <button id="btn-hint" class="action-btn action-btn--hint" type="button">
+                <span class="action-btn__icon" aria-hidden="true">💡</span>
+                <span class="action-btn__label">提示</span>
+              </button>
+            </div>
+
+            <!-- 數字輸入鍵盤 -->
+            <div class="numpad-wrap">
+              <p id="numpad-guide" class="numpad-guide">請先點選空格，再點下方數字填入</p>
+              <div id="numpad" class="numpad" role="group" aria-label="數字鍵盤"></div>
+            </div>
+
+            <!-- 底部輔助換題鈕 -->
+            <div class="game-footer-actions">
+              <button id="btn-new-puzzle" class="subtle-btn" type="button">🔄 換一題新盤面</button>
+              <button id="btn-restart-puzzle" class="subtle-btn" type="button">↺ 重填本題</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 輕量浮動提示條 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ==================== 過關慶祝彈窗 ==================== -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-card--victory">
+      <div class="victory-stars" aria-hidden="true">✨ 🏅 ✨</div>
+      <h2 id="victory-title" class="modal-title">太棒了，順利解開！</h2>
+      <p id="victory-message" class="victory-message">每一個數字都恰如其分，思緒清晰又從容！</p>
+
+      <div class="victory-stats">
+        <div class="vstat">
+          <span class="vstat__label">難度</span>
+          <strong id="vstat-mode" class="vstat__val">新手入門</strong>
+        </div>
+        <div class="vstat" id="vstat-time-wrap">
+          <span class="vstat__label">花費時間</span>
+          <strong id="vstat-time" class="vstat__val">01:20</strong>
+        </div>
+        <div class="vstat">
+          <span class="vstat__label">使用提示</span>
+          <strong id="vstat-hints" class="vstat__val">0 次</strong>
+        </div>
+      </div>
+
+      <div id="victory-badge-row" class="victory-badge-row"></div>
+
+      <div class="modal-actions">
+        <button id="btn-victory-next" class="primary-btn" type="button">再玩一局（同難度）</button>
+        <button id="btn-victory-menu" class="secondary-btn" type="button">回主選單換難度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1 分鐘數獨規則教學彈窗 ==================== -->
+  <div id="modal-tutorial" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">一看就懂</p>
+          <h2 id="tutorial-title" class="modal-title">數獨三大核心原則</h2>
+        </div>
+        <button id="btn-close-tutorial" class="modal-close" type="button" aria-label="關閉教學">✕</button>
+      </div>
+
+      <div class="tutorial-steps">
+        <div class="tut-item">
+          <div class="tut-visual" aria-hidden="true">
+            <div class="mini-row">
+              <span>1</span><span>2</span><span class="is-hi">3</span><span>4</span>
+            </div>
+          </div>
+          <div class="tut-copy">
+            <h3>1. 每一橫列不重複</h3>
+            <p>以 4×4 為例，每一橫列都要放入 1 到 4，每個數字各出現一次，不能重複。</p>
+          </div>
+        </div>
+
+        <div class="tut-item">
+          <div class="tut-visual" aria-hidden="true">
+            <div class="mini-col">
+              <span>2</span><span>4</span><span class="is-hi">1</span><span>3</span>
+            </div>
+          </div>
+          <div class="tut-copy">
+            <h3>2. 每一直行不重複</h3>
+            <p>由上到下的每一直行也一樣，1 到 4（或 1 到 9）每個數字只能出現一次。</p>
+          </div>
+        </div>
+
+        <div class="tut-item">
+          <div class="tut-visual" aria-hidden="true">
+            <div class="mini-box">
+              <span>1</span><span>3</span><span>4</span><span class="is-hi">2</span>
+            </div>
+          </div>
+          <div class="tut-copy">
+            <h3>3. 每個粗框宮格不重複</h3>
+            <p>被粗線框起來的宮格裡，數字同樣不能重複。善用「✏️ 筆記」和「💡 提示」就能輕鬆解開！</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions modal-actions--row">
+        <button id="btn-tutorial-speak" class="secondary-btn" type="button">🔊 語音念給我聽</button>
+        <button id="btn-tutorial-ok" class="primary-btn" type="button">明白了，開始玩！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 全螢幕引導彈窗（iOS 不支援 API 時顯示） ==================== -->
+  <div id="modal-fullscreen" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fs-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">全螢幕小秘訣</p>
+          <h2 id="fs-title" class="modal-title">在手機或 iPad 全螢幕暢玩</h2>
+        </div>
+        <button id="btn-close-fs" class="modal-close" type="button" aria-label="關閉視窗">✕</button>
+      </div>
+      <p class="modal-body-text">
+        這個瀏覽器暫不支援一鍵全螢幕，但只要將網頁「加入主畫面」，從桌面圖示打開就能享有完整無邊框的大螢幕體驗！
+      </p>
+      <ol class="fs-steps">
+        <li>點選瀏覽器下方或右上角的 <strong>「分享 ⬆️」</strong>（或選單 <strong>⋮</strong>）。</li>
+        <li>往下滑點選 <strong>「加入主畫面」</strong> 並按「新增」。</li>
+        <li>從桌面點選 <strong>「輕鬆數獨」</strong> 圖示即可全螢幕暢玩。</li>
+      </ol>
+      <div class="modal-actions">
+        <button id="btn-fs-ok" class="primary-btn" type="button">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./sudoku-engine.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
